@@ -1,0 +1,42 @@
+<!-- pages/статьи.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Статьи и новости — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs">
+      <a href="../index.html">Главная</a> / <span>Статьи</span>
+    </nav>
+    <h1 class="page-title">Статьи и новости</h1>
+    <div class="articles-grid" id="articlesPageGrid"></div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    window.onSevStateChange = function () {
+      document.getElementById('articlesPageGrid').innerHTML = window.SEVERYANKA_DATA.articles.map(a => `
+        <article class="article-card" id="article-${a.id}">
+          <img src="${SevApp.imgPath(a.image)}" alt="${a.title}">
+          <div class="article-card__body">
+            <span class="article-card__date">${a.date}</span>
+            <h2 style="font-size:19px;">${a.title}</h2>
+            <p style="font-size:14px;color:#606060;">${a.excerpt}</p>
+            <p style="font-size:14px;color:#414141;">${a.content}</p>
+          </div>
+        </article>
+      `).join('');
+    };
+  </script>
+</body>
+</html>

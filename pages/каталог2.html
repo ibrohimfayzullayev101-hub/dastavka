@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Категория товаров — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs">
+      <a href="../index.html">Главная</a> / <a href="каталог.html">Каталог</a> / <span id="catBreadcrumb">Категория</span>
+    </nav>
+    <h1 class="page-title" id="catTitle">Категория</h1>
+
+    <div class="catalog-layout">
+      <aside class="filter-panel">
+        <div class="filter-panel__title">Фильтр</div>
+        <div>
+          <label style="font-size:14px;font-weight:500;">Категория</label>
+          <select id="categorySelect" style="width:100%;margin-top:6px;padding:9px;border:1px solid #BFBFBF;border-radius:6px;"></select>
+        </div>
+        <div>
+          <label style="font-size:14px;font-weight:500;">Цена, ₽</label>
+          <div class="price-inputs" style="margin-top:6px;">
+            <input type="number" id="minPrice" placeholder="От 0" min="0">
+            <input type="number" id="maxPrice" placeholder="До 2000" min="0">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="onlyPromo"> Только по акции
+        </label>
+        <button type="button" class="btn-primary" onclick="applyCategoryFilters()">Применить</button>
+        <button type="button" class="btn-outline" onclick="resetCategoryFilters()">Сбросить</button>
+      </aside>
+
+      <div>
+        <div class="toolbar">
+          <span id="foundCounter" style="color:#606060;font-size:14px;">Найдено товаров: 0</span>
+          <div>
+            <label for="sortSelect" style="font-size:14px;margin-right:6px;">Сортировка:</label>
+            <select id="sortSelect" onchange="applyCategoryFilters()">
+              <option value="default">По популярности</option>
+              <option value="price-asc">Сначала дешевле</option>
+              <option value="price-desc">Сначала дороже</option>
+              <option value="discount">По размеру скидки</option>
+            </select>
+          </div>
+        </div>
+        <div class="products-grid" id="catProductsGrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let currentCat = params.get('cat') || 'dairy';
+
+    function initCategorySelect() {
+      const select = document.getElementById('categorySelect');
+      select.innerHTML = window.SEVERYANKA_DATA.categories.map(c =>
+        `<option value="${c.id}" ${c.id === currentCat ? 'selected' : ''}>${c.name}</option>`
+      ).join('');
+      select.addEventListener('change', () => {
+        currentCat = select.value;
+        window.history.replaceState({}, '', `?cat=${currentCat}`);
+        applyCategoryFilters();
+      });
+    }
+
+    function applyCategoryFilters() {
+      const { categories, products } = window.SEVERYANKA_DATA;
+      const catObj = categories.find(c => c.id === currentCat) || categories[0];
+      document.getElementById('catTitle').textContent = catObj.name;
+      document.getElementById('catBreadcrumb').textContent = catObj.name;
+      document.title = `${catObj.name} — Северянка`;
+
+      const min = parseFloat(document.getElementById('minPrice').value) || 0;
+      const max = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+      const onlyPromo = document.getElementById('onlyPromo').checked;
+      const sort = document.getElementById('sortSelect').value;
+
+      let list = products.filter(p => p.category === catObj.id && p.cardPrice >= min && p.cardPrice <= max);
+      if (onlyPromo) list = list.filter(p => p.isPromo);
+
+      if (sort === 'price-asc') list.sort((a, b) => a.cardPrice - b.cardPrice);
+      if (sort === 'price-desc') list.sort((a, b) => b.cardPrice - a.cardPrice);
+      if (sort === 'discount') list.sort((a, b) => b.discount - a.discount);
+
+      document.getElementById('foundCounter').textContent = `Найдено товаров: ${list.length}`;
+      const grid = document.getElementById('catProductsGrid');
+      grid.innerHTML = list.length
+        ? list.map(renderProductCard).join('')
+        : `<div class="empty-state" style="grid-column:1/-1;"><h3>По выбранным фильтрам товаров нет</h3><p style="margin:10px 0 18px;color:#8F8F8F;">Попробуйте изменить диапазон цен</p><button class="btn-secondary" onclick="resetCategoryFilters()">Сбросить фильтр</button></div>`;
+    }
+
+    function resetCategoryFilters() {
+      document.getElementById('minPrice').value = '';
+      document.getElementById('maxPrice').value = '';
+      document.getElementById('onlyPromo').checked = false;
+      document.getElementById('sortSelect').value = 'default';
+      applyCategoryFilters();
+    }
+
+    window.onSevStateChange = function () {
+      if (!document.getElementById('categorySelect').options.length) initCategorySelect();
+      applyCategoryFilters();
+    };
+  </script>
+</body>
+</html>

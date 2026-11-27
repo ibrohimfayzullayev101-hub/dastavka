@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оформление заказа — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs">
+      <a href="../index.html">Главная</a> / <a href="корзина.html">Корзина</a> / <span>Оформление заказа</span>
+    </nav>
+    <h1 class="page-title">Оформление заказа</h1>
+    <div id="checkoutRoot"></div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    window.onSevStateChange = function () {
+      const cart = JSON.parse(localStorage.getItem('sev_cart') || '[]');
+      const user = JSON.parse(localStorage.getItem('sev_user') || 'null');
+      const { products } = window.SEVERYANKA_DATA;
+      const root = document.getElementById('checkoutRoot');
+
+      if (!cart.length) {
+        root.innerHTML = `<div class="empty-state"><h2>Нет товаров для оформления</h2><p style="margin:12px 0 20px;color:#8F8F8F;">Сначала добавьте продукты в корзину</p><a href="каталог.html" class="btn-primary">В каталог</a></div>`;
+        return;
+      }
+
+      const sum = cart.reduce((acc, i) => {
+        const p = products.find(pr => pr.id === i.id);
+        return acc + (p ? p.cardPrice * i.qty : 0);
+      }, 0);
+      const delivery = sum >= 1000 ? 0 : 149;
+
+      root.innerHTML = `
+        <div class="cart-layout">
+          <form class="card-box form-grid" id="orderForm">
+            <h3>1. Контактные данные</h3>
+            <div class="info-grid-2">
+              <div class="form-group">
+                <label>Имя и фамилия *</label>
+                <input type="text" id="ordName" required value="${user ? user.name : ''}" placeholder="Иван Иванов">
+              </div>
+              <div class="form-group">
+                <label>Телефон *</label>
+                <input type="tel" id="ordPhone" required value="${user ? user.phone || '' : ''}" placeholder="+7 (900) 000-00-00">
+              </div>
+            </div>
+
+            <h3>2. Адрес и время доставки</h3>
+            <div class="form-group">
+              <label>Населённый пункт и улица, дом, квартира *</label>
+              <input type="text" id="ordAddress" required placeholder="п.Щельяюр, ул. Центральная, д. 14, кв. 5">
+            </div>
+            <div class="info-grid-2">
+              <div class="form-group">
+                <label>Время доставки</label>
+                <select id="ordSlot">
+                  <option>Ближайшее (за 45–60 минут)</option>
+                  <option>Сегодня 14:00 – 16:00</option>
+                  <option>Сегодня 18:00 – 20:00</option>
+                  <option>Завтра 10:00 – 12:00</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Способ оплаты</label>
+                <select id="ordPay">
+                  <option>Картой онлайн</option>
+                  <option>Картой курьеру при получении</option>
+                  <option>Наличными курьеру</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top:8px;">Подтвердить заказ на ${SevApp.formatPrice(sum + delivery)}</button>
+          </form>
+
+          <aside class="summary-box">
+            <h3>Ваш заказ</h3>
+            <div class="summary-row"><span>Товары</span><span>${SevApp.formatPrice(sum)}</span></div>
+            <div class="summary-row"><span>Доставка</span><span>${delivery === 0 ? 'Бесплатно' : SevApp.formatPrice(delivery)}</span></div>
+            <div class="summary-row summary-total"><span>К оплате</span><span>${SevApp.formatPrice(sum + delivery)}</span></div>
+          </aside>
+        </div>
+      `;
+
+      document.getElementById('orderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const orderNum = Math.floor(100000 + Math.random() * 900000);
+        const orders = JSON.parse(localStorage.getItem('sev_orders') || '[]');
+        orders.unshift({
+          id: orderNum,
+          date: new Date().toLocaleDateString('ru-RU'),
+          address: document.getElementById('ordAddress').value,
+          total: SevApp.formatPrice(sum + delivery)
+        });
+        localStorage.setItem('sev_orders', JSON.stringify(orders));
+        SevApp.clearCart();
+        root.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state__icon">✅</div>
+            <h2>Заказ №${orderNum} успешно оформлен!</h2>
+            <p style="color:#606060;margin:12px 0 22px;">Курьер «Северянки» уже собирает ваши продукты и доставит их в выбранный интервал.</p>
+            <a href="../index.html" class="btn-secondary">Вернуться на главную</a>
+          </div>
+        `;
+      });
+    };
+  </script>
+</body>
+</html>

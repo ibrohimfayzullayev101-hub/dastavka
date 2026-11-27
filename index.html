@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Северянка — Интернет-магазин продуктов с доставкой</title>
+  <link rel="icon" type="image/png" href="images/logo (1).png">
+  <link rel="stylesheet" href="scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <section class="hero">
+    <div class="container hero__content">
+      <h1 class="hero__title">Доставка бесплатно от 1000 ₽</h1>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Акции -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Акции</h2>
+        <a href="pages/все-продукты.html?promo=1" class="section__link">Все акции →</a>
+      </div>
+      <div class="products-grid" id="promoProductsGrid"></div>
+    </section>
+
+    <!-- Новинки -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Новинки</h2>
+        <a href="pages/все-продукты.html?new=1" class="section__link">Все новинки →</a>
+      </div>
+      <div class="products-grid" id="newProductsGrid"></div>
+    </section>
+
+    <!-- Категории -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Категории товаров</h2>
+        <a href="pages/каталог.html" class="section__link">Все 12 категорий →</a>
+      </div>
+      <div class="categories-grid" id="homeCategoriesGrid"></div>
+    </section>
+
+    <!-- Специальные предложения -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Специальные предложения</h2>
+      </div>
+      <div class="offers-grid">
+        <div class="offer-banner offer-banner--orange">
+          <div>
+            <h3 style="font-size:22px;margin-bottom:8px;">Оформите карту «Северяночка»</h3>
+            <p style="font-size:14px;color:#606060;margin-bottom:14px;">И получайте бонусы при покупке в магазинах и на сайте</p>
+            <a href="pages/главная-авториция.html" class="btn-primary">Оформить карту</a>
+          </div>
+          <img src="images/Карта лояльности-10 1.png" alt="Карта лояльности" style="width:160px;">
+        </div>
+        <div class="offer-banner offer-banner--green">
+          <div>
+            <h3 style="font-size:22px;margin-bottom:8px;">Покупайте акционные товары</h3>
+            <p style="font-size:14px;color:#606060;margin-bottom:14px;">И получайте вдвое больше бонусов на счёт</p>
+            <a href="pages/все-продукты.html?promo=1" class="btn-secondary">Смотреть скидки</a>
+          </div>
+          <img src="images/73 1.png" alt="Корзина скидок" style="width:140px;">
+        </div>
+      </div>
+    </section>
+
+    <!-- Наши магазины -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Наши магазины</h2>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <button class="btn-secondary" type="button" onclick="selectStore('п.Щельяюр, ул. Центральная, 14')">п.Щельяюр</button>
+          <button class="btn-outline" type="button" onclick="selectStore('д.Вертеп, ул. Северная, 8')">д.Вертеп</button>
+          <button class="btn-outline" type="button" onclick="selectStore('с.Краснобор, ул. Лесная, 22')">с.Краснобор</button>
+          <button class="btn-outline" type="button" onclick="selectStore('д.Диюр, ул. Набережная, 5')">д.Диюр</button>
+        </div>
+        <p id="storeAddress" style="margin-bottom:14px;font-weight:500;">📍 Выбран магазин: п.Щельяюр, ул. Центральная, 14 (Ежедневно 08:00–23:00)</p>
+        <img src="images/image 12.png" alt="Карта магазинов Северянка" style="width:100%;border-radius:8px;max-height:340px;object-fit:cover;">
+      </div>
+    </section>
+
+    <!-- Статьи -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Статьи</h2>
+        <a href="pages/статьи.html" class="section__link">Все статьи →</a>
+      </div>
+      <div class="articles-grid" id="homeArticlesGrid"></div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function selectStore(addr) {
+      document.getElementById('storeAddress').textContent = `📍 Выбран магазин: ${addr} (Ежедневно 08:00–23:00)`;
+    }
+
+    window.onSevStateChange = function () {
+      const { products, categories, articles } = window.SEVERYANKA_DATA;
+      document.getElementById('promoProductsGrid').innerHTML = products.filter(p => p.isPromo).slice(0, 4).map(renderProductCard).join('');
+      document.getElementById('newProductsGrid').innerHTML = products.filter(p => p.isNew).slice(0, 4).map(renderProductCard).join('');
+      document.getElementById('homeCategoriesGrid').innerHTML = categories.slice(0, 6).map(c => `
+        <a href="pages/каталог2.html?cat=${c.id}" class="category-card ${c.wide ? 'wide' : ''}">
+          <img src="${SevApp.imgPath(c.image)}" alt="${c.name}">
+          <div class="category-card__overlay"><span class="category-card__name">${c.name}</span></div>
+        </a>
+      `).join('');
+      document.getElementById('homeArticlesGrid').innerHTML = articles.map(a => `
+        <article class="article-card">
+          <img src="${SevApp.imgPath(a.image)}" alt="${a.title}">
+          <div class="article-card__body">
+            <span class="article-card__date">${a.date}</span>
+            <h3 style="font-size:17px;">${a.title}</h3>
+            <p style="font-size:14px;color:#606060;flex:1;">${a.excerpt}</p>
+            <a href="pages/статьи.html#article-${a.id}" class="btn-secondary" style="width:max-content;">Подробнее</a>
+          </div>
+        </article>
+      `).join('');
+    };
+  </script>
+</body>
+</html>

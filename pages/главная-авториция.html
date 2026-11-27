@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs">
+      <a href="../index.html">Главная</a> / <span>Личный кабинет</span>
+    </nav>
+    <div id="authRoot" style="max-width:520px;margin:0 auto;"></div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    function renderAuth() {
+      const user = JSON.parse(localStorage.getItem('sev_user') || 'null');
+      const orders = JSON.parse(localStorage.getItem('sev_orders') || '[]');
+      const root = document.getElementById('authRoot');
+
+      if (user) {
+        root.innerHTML = `
+          <div class="card-box form-grid">
+            <h2>Здравствуйте, ${user.name}!</h2>
+            <p style="color:#606060;">Телефон: ${user.phone || 'Не указан'} • Карта лояльности «Северяночка» активна (250 бонусов)</p>
+            <div style="border-top:1px solid #eee;padding-top:14px;">
+              <h3 style="margin-bottom:10px;">История заказов (${orders.length})</h3>
+              ${orders.length ? orders.map(o => `<div class="spec-row" style="margin-bottom:8px;"><span>Заказ №${o.id} от ${o.date}</span><strong>${o.total}</strong></div>`).join('') : '<p style="color:#8F8F8F;font-size:14px;">У вас пока нет оформленных заказов</p>'}
+            </div>
+            <button type="button" class="btn-outline" onclick="logoutUser()">Выйти из аккаунта</button>
+          </div>
+        `;
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="card-box">
+          <h1 style="font-size:26px;margin-bottom:18px;text-align:center;">Вход и регистрация</h1>
+          <form class="form-grid" id="loginForm">
+            <div class="form-group">
+              <label>Ваше имя *</label>
+              <input type="text" id="authName" required placeholder="Алексей">
+            </div>
+            <div class="form-group">
+              <label>Номер телефона *</label>
+              <input type="tel" id="authPhone" required placeholder="+7 (900) 123-45-67">
+            </div>
+            <button type="submit" class="btn-primary">Войти / Зарегистрироваться</button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        localStorage.setItem('sev_user', JSON.stringify({
+          name: document.getElementById('authName').value.trim(),
+          phone: document.getElementById('authPhone').value.trim()
+        }));
+        window.location.reload();
+      });
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('sev_user');
+      window.location.reload();
+    }
+
+    window.onSevStateChange = renderAuth;
+  </script>
+</body>
+</html>

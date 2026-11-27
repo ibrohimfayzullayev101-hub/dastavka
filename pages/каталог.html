@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог категорий — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs">
+      <a href="../index.html">Главная</a> / <span>Каталог</span>
+    </nav>
+    <div class="section__head">
+      <h1 class="page-title" style="margin-bottom:0;">Каталог</h1>
+      <a href="все-продукты.html" class="btn-primary">Смотреть все товары</a>
+    </div>
+    <div class="categories-grid" id="allCategoriesGrid"></div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    window.onSevStateChange = function () {
+      const { categories } = window.SEVERYANKA_DATA;
+      document.getElementById('allCategoriesGrid').innerHTML = categories.map(c => `
+        <a href="каталог2.html?cat=${c.id}" class="category-card ${c.wide ? 'wide' : ''}">
+          <img src="${SevApp.imgPath(c.image)}" alt="${c.name}">
+          <div class="category-card__overlay">
+            <span class="category-card__name">${c.name}</span>
+          </div>
+        </a>
+      `).join('');
+    };
+  </script>
+</body>
+</html>

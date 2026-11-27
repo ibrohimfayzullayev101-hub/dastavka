@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs">
+      <a href="../index.html">Главная</a> / <span>Корзина</span>
+    </nav>
+    <h1 class="page-title">Корзина</h1>
+    <div id="cartRoot"></div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    window.onSevStateChange = function () {
+      const cart = JSON.parse(localStorage.getItem('sev_cart') || '[]');
+      const { products } = window.SEVERYANKA_DATA;
+      const root = document.getElementById('cartRoot');
+
+      if (!cart.length) {
+        root.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state__icon">🛒</div>
+            <h2>Ваша корзина пока пуста</h2>
+            <p style="color:#8F8F8F;margin:10px 0 22px;">Добавьте свежие продукты из каталога — доставка бесплатно от 1000 ₽</p>
+            <a href="каталог.html" class="btn-primary">Перейти в каталог</a>
+          </div>
+        `;
+        return;
+      }
+
+      let regularTotal = 0;
+      let cardTotal = 0;
+      let totalItems = 0;
+
+      const itemsHtml = cart.map(entry => {
+        const p = products.find(item => item.id === entry.id);
+        if (!p) return '';
+        regularTotal += p.price * entry.qty;
+        cardTotal += p.cardPrice * entry.qty;
+        totalItems += entry.qty;
+
+        return `
+          <div class="cart-item">
+            <div class="cart-item__info">
+              <img src="${SevApp.imgPath(p.image)}" alt="${p.title}">
+              <div>
+                <a href="товар.html?id=${p.id}" style="font-weight:500;">${p.title}</a>
+                <div style="font-size:13px;color:#8F8F8F;margin-top:4px;">${SevApp.formatPrice(p.cardPrice)} за шт. • ${p.weight}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div class="qty-control" style="margin-top:0;width:116px;">
+                <button type="button" onclick="SevApp.changeQty(${p.id}, -1)">−</button>
+                <strong>${entry.qty}</strong>
+                <button type="button" onclick="SevApp.changeQty(${p.id}, 1)">+</button>
+              </div>
+              <div style="min-width:96px;text-align:right;font-weight:700;">${SevApp.formatPrice(p.cardPrice * entry.qty)}</div>
+              <button type="button" class="btn-outline" onclick="SevApp.removeFromCart(${p.id})" title="Удалить">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const discount = regularTotal - cardTotal;
+      const delivery = cardTotal >= 1000 ? 0 : 149;
+      const finalSum = cardTotal + delivery;
+
+      root.innerHTML = `
+        <div class="cart-layout">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <span style="color:#606060;">Товаров в корзине: <strong>${totalItems}</strong></span>
+              <button type="button" class="btn-outline" onclick="SevApp.clearCart()">Очистить корзину</button>
+            </div>
+            ${itemsHtml}
+          </div>
+
+          <aside class="summary-box">
+            <div class="summary-row"><span>Товары (${totalItems})</span><span>${SevApp.formatPrice(regularTotal)}</span></div>
+            <div class="summary-row" style="color:#FF6633;"><span>Скидка по карте</span><span>−${SevApp.formatPrice(discount)}</span></div>
+            <div class="summary-row"><span>Доставка</span><span>${delivery === 0 ? 'Бесплатно' : SevApp.formatPrice(delivery)}</span></div>
+            ${delivery > 0 ? `<div style="font-size:12px;color:#70C05B;">Добавьте ещё на ${SevApp.formatPrice(1000 - cardTotal)} для бесплатной доставки</div>` : ''}
+            <div class="summary-row summary-total"><span>Итого</span><span>${SevApp.formatPrice(finalSum)}</span></div>
+            <a href="оформление-заказа.html" class="btn-primary" style="width:100%;">Оформить заказ</a>
+          </aside>
+        </div>
+      `;
+    };
+  </script>
+</body>
+</html>

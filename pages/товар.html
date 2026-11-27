@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карточка товара — Северянка</title>
+  <link rel="icon" type="image/png" href="/images/logo (1).png">
+  <link rel="stylesheet" href="../scss/style.css">
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="container">
+    <nav class="breadcrumbs" id="productBreadcrumbs"></nav>
+    <div id="productDetailContainer"></div>
+
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Похожие товары</h2>
+      </div>
+      <div class="products-grid" id="relatedProductsGrid"></div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    window.onSevStateChange = function () {
+      const id = Number(new URLSearchParams(window.location.search).get('id')) || 1;
+      const { products, categories } = window.SEVERYANKA_DATA;
+      const p = products.find(item => item.id === id) || products[0];
+      const cat = categories.find(c => c.id === p.category);
+      const cart = JSON.parse(localStorage.getItem('sev_cart') || '[]');
+      const favs = JSON.parse(localStorage.getItem('sev_favs') || '[]');
+      const inCart = cart.find(i => i.id === p.id);
+      const isFav = favs.includes(p.id);
+
+      document.title = `${p.title} — Северянка`;
+      document.getElementById('productBreadcrumbs').innerHTML = `
+        <a href="../index.html">Главная</a> /
+        <a href="каталог.html">Каталог</a> /
+        <a href="каталог2.html?cat=${cat.id}">${cat.name}</a> /
+        <span>${p.title}</span>
+      `;
+
+      document.getElementById('productDetailContainer').innerHTML = `
+        <div class="product-detail">
+          <div class="product-detail__gallery">
+            <img src="${SevApp.imgPath(p.image)}" alt="${p.title}">
+          </div>
+          <div>
+            <h1 style="font-size:28px;margin-bottom:10px;">${p.title}</h1>
+            <div style="color:#FF6633;margin-bottom:18px;">★★★★★ <span style="color:#8F8F8F;">(${p.reviews} отзывов) • Артикул: #00${p.id}</span></div>
+
+            <div style="display:flex;gap:28px;align-items:flex-end;margin-bottom:20px;">
+              <div>
+                <div style="font-size:32px;font-weight:700;color:#FF6633;">${SevApp.formatPrice(p.cardPrice)}</div>
+                <div style="font-size:12px;color:#8F8F8F;">С картой «Северяночка»</div>
+              </div>
+              <div>
+                <div style="font-size:22px;color:#606060;">${SevApp.formatPrice(p.price)}</div>
+                <div style="font-size:12px;color:#8F8F8F;">Обычная цена</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap;">
+              ${inCart ? `
+                <div class="qty-control" style="width:200px;height:46px;">
+                  <button type="button" onclick="SevApp.changeQty(${p.id}, -1)">−</button>
+                  <strong>${inCart.qty} шт в корзине</strong>
+                  <button type="button" onclick="SevApp.changeQty(${p.id}, 1)">+</button>
+                </div>
+              ` : `
+                <button class="btn-primary" style="min-width:200px;height:46px;" onclick="SevApp.addToCart(${p.id})">🛒 В корзину</button>
+              `}
+              <button class="btn-outline" style="height:46px;" onclick="SevApp.toggleFav(${p.id})">
+                ${isFav ? '♥ В избранном' : '♡ В избранное'}
+              </button>
+            </div>
+
+            <p style="color:#606060;margin-bottom:16px;">${p.description}</p>
+
+            <div class="product-detail__specs">
+              <div class="spec-row"><span>Бренд</span><strong>${p.brand}</strong></div>
+              <div class="spec-row"><span>Страна производства</span><strong>${p.country}</strong></div>
+              <div class="spec-row"><span>Вес / Объём</span><strong>${p.weight}</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const related = products.filter(item => item.category === p.category && item.id !== p.id).slice(0, 4);
+      const fallback = related.length ? related : products.filter(item => item.id !== p.id).slice(0, 4);
+      document.getElementById('relatedProductsGrid').innerHTML = fallback.map(renderProductCard).join('');
+    };
+  </script>
+</body>
+</html>
